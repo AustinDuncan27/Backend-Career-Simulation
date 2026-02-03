@@ -8,6 +8,5 @@ export const createOrder = async ({ date, note, userId }) => {
   `;
 
   const { rows: [order] } = await db.query(sql, [date, note, userId]);
-  console.log("ORDER: ", order);
   return order;
 }

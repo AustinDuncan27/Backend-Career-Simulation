@@ -8,6 +8,5 @@ export const createProductInOrder = async ({orderId, productId, quantity}) => {
   `;
 
   const { rows: [productInOrder] } = await db.query(sql, [orderId, productId, quantity]);
-  console.log("ORDER PRODUCT: ", productInOrder);
   return productInOrder;
 }
