@@ -8,6 +8,5 @@ export const createProduct = async ({ title, description, price }) => {
   `;
 
   const { rows: [product] } = await db.query(sql, [title, description, price]);
-  console.log("PRODUCT: ", product);
   return product;
 }
