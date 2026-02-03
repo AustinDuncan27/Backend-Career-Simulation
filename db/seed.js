@@ -9,4 +9,6 @@ console.log("🌱 Database seeded.");
 async function seed() {
   const seedUser = { username: "seedGuy", password: "seedPassword" }
   await createUser(seedUser);
+
+  for ()
 }
