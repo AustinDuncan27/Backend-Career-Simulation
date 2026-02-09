@@ -1,68 +1,43 @@
 import express from "express";
-import db from "#db/client";
-import requireBody from "#middleware/requireBody";
-import { createToken } from "#utils/jwt";
 import bcrypt from "bcrypt";
+import requireBody from "../middleware/requireBody.js";
+import { createToken } from "../utils/jwt.js";
+import { createUser, getUserByUsername } from "../db/queries/users.js";
 
-const router = express.Router
+const router = express.Router();
 
-router.post (
-  "/register",
-  requireBody(["username", "password"]),
-  async (req, res, next) => {
-    try {
-      const { username, password} = req.body;
-      const hashedPassword = await bcrypt.hash(password, 10);
-      const {
-        rows: [user],
-      }= await db.query (
-        `
-        INSERT INTO users (username, password)
-        VALUES ($1, $2)
-        RETURNING id, usernmane;
-        `,
-        [username,hashedPassword]
-      );
-      const token = createToken (user);
-      res.status(201).send({token});
-    } 
-    catch (err) {
-      next(err);
-    }
+router.post("/register", requireBody(["username", "password"]), async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
+
+    const existing = await getUserByUsername(username);
+    if (existing) return res.status(409).send("Username already exists.");
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await createUser({ username, password: hashedPassword });
+
+    const token = createToken({ id: user.id });
+    res.status(201).send({ token });
+  } catch (err) {
+    next(err);
   }
-);
+});
 
-router.post( 
-  "/login",
-  requireBody(["username", "password"]),
-  async (req, res, next) => {
-    try {
-      const {username, password} = req.body;
+router.post("/login", requireBody(["username", "password"]), async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
 
-      const {
-        rows: [userRow],
-      } = await db.query (
-        `
-        SELECT id, username, password
-        FROM users
-        WHERE username= $1;
-        `,
-        [username]
-      );
+    const user = await getUserByUsername(username);
+    if (!user) return res.status(401).send("Unauthorized");
 
-      if (!userRow) return res.status(401).send({ error: "invalid log in buddy boo"});
+    const ok = await bcrypt.compare(password, user.password);
+    if (!ok) return res.status(401).send("Unauthorized");
 
-      const passwordMatches= await bcrypt.compare(password, userRow.password);
-      if (!passwordMatches)
-        return res.status(401).send({error: "invalid creds brah"});
-
-      const token= createToken({id: userRow.id, username: userRow.username});
-      res.send({ token });
-    }
-    catch (err) {
-      next(err);
-    }
+    const token = createToken({ id: user.id });
+    res.send({ token });
+  } catch (err) {
+    next(err);
   }
-);
+});
 
 export default router;
