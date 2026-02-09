@@ -1,12 +1,15 @@
 import jwt from "jsonwebtoken";
 
-const SECRET = process.env.JWT_SECRET;
-
-export function createToken(payload) {
-  return jwt.sign(payload, SECRET, { expiresIn: "7d" });
+function getSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is missing");
+  return secret;
 }
 
+export function createToken(payload) {
+  return jwt.sign(payload, getSecret(), { expiresIn: "7d" });
+}
 
 export function verifyToken(token) {
-  return jwt.verify(token, SECRET);
+  return jwt.verify(token, getSecret());
 }

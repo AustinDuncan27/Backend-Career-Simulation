@@ -17,7 +17,7 @@ router.post("/register", requireBody(["username", "password"]), async (req, res,
     const user = await createUser({ username, password: hashedPassword });
 
     const token = createToken({ id: user.id });
-    res.status(201).send({ token });
+    res.status(201).send(token);  // Changed: send token as plain text
   } catch (err) {
     next(err);
   }
@@ -34,7 +34,7 @@ router.post("/login", requireBody(["username", "password"]), async (req, res, ne
     if (!ok) return res.status(401).send("Unauthorized");
 
     const token = createToken({ id: user.id });
-    res.send({ token });
+    res.send(token);
   } catch (err) {
     next(err);
   }

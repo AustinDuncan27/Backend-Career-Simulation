@@ -44,25 +44,23 @@ router.post("/", requireBody(["date"]), async (req, res, next) => {
   }
 });
 
-// GET /orders/:id
 router.get("/:id", async (req, res) => {
-  // must ensure this order belongs to the user
   if (req.order.user_id !== req.user.id) return res.status(403).send("Forbidden");
   res.send(req.order);
 });
 
-router.post("/:id/products", requireBody(["product_id", "quantity"]), async (req, res, next) => {
+router.post("/:id/products", requireBody(["productId", "quantity"]), async (req, res, next) => {
   try {
     if (req.order.user_id !== req.user.id) return res.status(403).send("Forbidden");
 
-    const productId = Number(req.body.product_id);
+    const productId = Number(req.body.productId);
     const quantity = Number(req.body.quantity);
 
     if (!Number.isInteger(productId) || productId <= 0) return res.status(400).send("Invalid product_id");
     if (!Number.isInteger(quantity) || quantity <= 0) return res.status(400).send("Invalid quantity");
 
     const product = await getProductById(productId);
-    if (!product) return res.status(404).send("Product not found");
+if (!product) return res.status(400).send("Product not found");
 
     const added = await addProductToOrder({ orderId: req.order.id, productId, quantity });
     res.status(201).send(added);
