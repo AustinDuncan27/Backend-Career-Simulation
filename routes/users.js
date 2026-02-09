@@ -17,7 +17,7 @@ router.post("/register", requireBody(["username", "password"]), async (req, res,
     const user = await createUser({ username, password: hashedPassword });
 
     const token = createToken({ id: user.id });
-    res.status(201).send(token);  // Changed: send token as plain text
+    res.status(201).send(token); 
   } catch (err) {
     next(err);
   }
